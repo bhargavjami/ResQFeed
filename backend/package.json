@@ -1,0 +1,15 @@
+{
+  "name": "resqfeed-backend",
+  "version": "1.0.0",
+  "description": "ResQFeed API - AI-powered food donation platform",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "seed:admin": "node scripts/seedAdmin.js"
+  },
+  "keywords": ["resqfeed", "food-donation", "api"],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}
