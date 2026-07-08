@@ -8,13 +8,12 @@ const registerValidation = [
     .withMessage('Name is required')
     .isLength({ max: 100 })
     .withMessage('Name cannot exceed 100 characters'),
-  body('email')
+  body('phone')
     .trim()
     .notEmpty()
-    .withMessage('Email is required')
-    .isEmail()
-    .withMessage('Please provide a valid email')
-    .normalizeEmail(),
+    .withMessage('Phone is required')
+    .matches(/^\d{10}$/)
+    .withMessage('Phone must be exactly 10 digits'),
   body('password')
     .notEmpty()
     .withMessage('Password is required')
@@ -25,28 +24,26 @@ const registerValidation = [
   body('role')
     .notEmpty()
     .withMessage('Role is required')
-    .isIn(ROLES.filter((r) => r !== 'admin'))
-    .withMessage('Invalid role. Choose donor, ngo, or volunteer'),
-  body('phone')
-    .optional()
-    .trim()
-    .matches(/^[+]?[\d\s-()]{10,15}$/)
-    .withMessage('Please provide a valid phone number'),
+    .isIn(ROLES.filter((r) => r !== 'admin' && r !== 'volunteer'))
+    .withMessage('Invalid role. Choose donor or ngo'),
   body('organizationName')
-    .optional()
+    .optional({ values: 'falsy' })
     .trim()
-    .isLength({ max: 150 })
-    .withMessage('Organization name cannot exceed 150 characters'),
+    .custom((value, { req }) => {
+      if (req.body.role === 'ngo' && !value) {
+        throw new Error('Organization name is required for NGO accounts.');
+      }
+      return true;
+    }),
 ];
 
 const loginValidation = [
-  body('email')
+  body('phone')
     .trim()
     .notEmpty()
-    .withMessage('Email is required')
-    .isEmail()
-    .withMessage('Please provide a valid email')
-    .normalizeEmail(),
+    .withMessage('Phone is required')
+    .matches(/^\d{10}$/)
+    .withMessage('Phone must be exactly 10 digits'),
   body('password').notEmpty().withMessage('Password is required'),
 ];
 

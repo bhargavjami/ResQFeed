@@ -18,22 +18,21 @@ const sendAuthResponse = (user, res, statusCode) => {
       user: {
         id: user._id,
         name: user.name,
-        email: user.email,
-        role: user.role,
         phone: user.phone,
+        role: user.role,
         organizationName: user.organizationName,
-        isVerified: user.isVerified,
+        status: user.status,
       },
     },
   });
 };
 
 const register = catchAsync(async (req, res, next) => {
-  const { name, email, password, role, phone, organizationName } = req.body;
+  const { name, phone, password, role, organizationName } = req.body;
 
-  const existingUser = await User.findOne({ email });
+  const existingUser = await User.findOne({ phone });
   if (existingUser) {
-    return next(new AppError('An account with this email already exists.', 409));
+    return next(new AppError('An account with this phone number already exists.', 409));
   }
 
   if (role === 'ngo' && !organizationName?.trim()) {
@@ -42,28 +41,30 @@ const register = catchAsync(async (req, res, next) => {
 
   const user = await User.create({
     name,
-    email,
+    phone,
     password,
     role,
-    phone,
-    organizationName: role === 'ngo' ? organizationName : undefined,
-    isVerified: role === 'donor',
+    organizationName: organizationName?.trim() || undefined,
   });
 
   sendAuthResponse(user, res, 201);
 });
 
 const login = catchAsync(async (req, res, next) => {
-  const { email, password } = req.body;
+  const { phone, password } = req.body;
 
-  const user = await User.findOne({ email }).select('+password');
+  const user = await User.findOne({ phone }).select('+password');
 
   if (!user || !(await user.comparePassword(password))) {
-    return next(new AppError('Invalid email or password.', 401));
+    return next(new AppError('Invalid phone or password.', 401));
   }
 
-  if (!user.isActive) {
-    return next(new AppError('Your account has been deactivated. Contact support.', 403));
+  if (user.status === 'pending') {
+    return next(new AppError('Your account is pending approval. Please contact support.', 403));
+  }
+
+  if (user.status === 'suspended') {
+    return next(new AppError('Your account has been suspended. Contact support.', 403));
   }
 
   user.password = undefined;
@@ -77,11 +78,10 @@ const getMe = catchAsync(async (req, res) => {
       user: {
         id: req.user._id,
         name: req.user.name,
-        email: req.user.email,
-        role: req.user.role,
         phone: req.user.phone,
+        role: req.user.role,
         organizationName: req.user.organizationName,
-        isVerified: req.user.isVerified,
+        status: req.user.status,
         createdAt: req.user.createdAt,
       },
     },

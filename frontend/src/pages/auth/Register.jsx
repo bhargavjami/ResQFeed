@@ -12,7 +12,6 @@ import './AuthForms.css';
 const ROLE_OPTIONS = [
   { value: 'donor', label: 'Food Donor — I want to donate food' },
   { value: 'ngo', label: 'NGO — I represent an organization' },
-  { value: 'volunteer', label: 'Volunteer — I want to help with pickups' },
 ];
 
 const Register = () => {
@@ -21,11 +20,10 @@ const Register = () => {
 
   const [form, setForm] = useState({
     name: '',
-    email: '',
+    phone: '', 
     password: '',
     confirmPassword: '',
     role: '',
-    phone: '',
     organizationName: '',
   });
   const [errors, setErrors] = useState({});
@@ -35,8 +33,11 @@ const Register = () => {
   const validate = () => {
     const newErrors = {};
     if (!form.name.trim()) newErrors.name = 'Name is required';
-    if (!form.email.trim()) newErrors.email = 'Email is required';
-    else if (!/^\S+@\S+\.\S+$/.test(form.email)) newErrors.email = 'Enter a valid email';
+    if (!form.phone.trim()) {
+      newErrors.phone = 'Phone number is required';
+    } else if (!/^\d{10}$/.test(form.phone)) {
+      newErrors.phone = 'Enter a valid 10-digit phone number';
+    }
     if (!form.password) newErrors.password = 'Password is required';
     else if (form.password.length < 8) newErrors.password = 'Password must be at least 8 characters';
     else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(form.password))
@@ -91,14 +92,14 @@ const Register = () => {
         />
 
         <Input
-          label="Email address"
-          name="email"
-          type="email"
-          placeholder="you@example.com"
-          value={form.email}
+          label="Phone Number"
+          name="phone"
+          type="tel"
+          placeholder="9876543210"
+          value={form.phone}
           onChange={handleChange}
-          error={errors.email}
-          autoComplete="email"
+          error={errors.phone}
+          autoComplete="tel"
         />
 
         <Select
@@ -121,17 +122,6 @@ const Register = () => {
             error={errors.organizationName}
           />
         )}
-
-        <Input
-          label="Phone (optional)"
-          name="phone"
-          type="tel"
-          placeholder="+91 98765 43210"
-          value={form.phone}
-          onChange={handleChange}
-          error={errors.phone}
-          autoComplete="tel"
-        />
 
         <Input
           label="Password"

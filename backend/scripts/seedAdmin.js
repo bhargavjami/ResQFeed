@@ -8,30 +8,29 @@ const seedAdmin = async () => {
     await mongoose.connect(mongodbUri);
     console.log('Connected to MongoDB');
 
-    const adminEmail = process.env.ADMIN_EMAIL || 'admin@resqfeed.com';
+    const adminPhone = process.env.ADMIN_PHONE || '9999999999';
     const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@12345';
 
-    const existingAdmin = await User.findOne({ email: adminEmail });
+    const existingAdmin = await User.findOne({ phone: adminPhone });
     if (existingAdmin) {
-      console.log(`Admin already exists: ${adminEmail}`);
+      console.log(`Admin already exists: ${adminPhone}`);
       process.exit(0);
     }
 
     await User.create({
       name: 'System Admin',
-      email: adminEmail,
+      phone: adminPhone,
       password: adminPassword,
       role: 'admin',
-      isVerified: true,
     });
 
     console.log('Admin user created successfully');
-    console.log(`Email: ${adminEmail}`);
+    console.log(`Phone: ${adminPhone}`);
     console.log(`Password: ${adminPassword}`);
     console.log('Change the password after first login in production.');
     process.exit(0);
   } catch (error) {
-    console.error('Seed error:', error.message);
+    console.error(error.stack);
     process.exit(1);
   }
 };

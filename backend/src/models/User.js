@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
 const ROLES = ['donor', 'ngo', 'volunteer', 'admin'];
+const STATUSES = ['active', 'pending', 'suspended'];
 
 const userSchema = new mongoose.Schema(
   {
@@ -11,13 +12,12 @@ const userSchema = new mongoose.Schema(
       trim: true,
       maxlength: [100, 'Name cannot exceed 100 characters'],
     },
-    email: {
+    phone: {
       type: String,
-      required: [true, 'Email is required'],
+      required: [true, 'Phone is required'],
       unique: true,
-      lowercase: true,
       trim: true,
-      match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email'],
+      match: [/^\d{10}$/, 'Phone must be exactly 10 digits'],
     },
     password: {
       type: String,
@@ -33,21 +33,23 @@ const userSchema = new mongoose.Schema(
       },
       required: [true, 'Role is required'],
     },
-    phone: {
-      type: String,
-      trim: true,
-    },
     organizationName: {
       type: String,
       trim: true,
+      required: [
+        function requiredOrganizationName() {
+          return this.role === 'ngo' || this.role === 'volunteer';
+        },
+        'Organization name is required for this role',
+      ],
     },
-    isVerified: {
-      type: Boolean,
-      default: false,
-    },
-    isActive: {
-      type: Boolean,
-      default: true,
+    status: {
+      type: String,
+      enum: {
+        values: STATUSES,
+        message: 'Status must be active, pending, or suspended',
+      },
+      default: 'active',
     },
   },
   {
@@ -62,10 +64,10 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-userSchema.pre('save', async function hashPassword(next) {
-  if (!this.isModified('password')) return next();
+userSchema.pre('save', async function hashPassword() {
+  if (!this.isModified('password')) return;
+
   this.password = await bcrypt.hash(this.password, 12);
-  next();
 });
 
 userSchema.methods.comparePassword = async function comparePassword(candidatePassword) {
@@ -74,3 +76,4 @@ userSchema.methods.comparePassword = async function comparePassword(candidatePas
 
 module.exports = mongoose.model('User', userSchema);
 module.exports.ROLES = ROLES;
+module.exports.STATUSES = STATUSES;

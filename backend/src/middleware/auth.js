@@ -28,8 +28,12 @@ const protect = catchAsync(async (req, res, next) => {
     return next(new AppError('The user belonging to this token no longer exists.', 401));
   }
 
-  if (!user.isActive) {
-    return next(new AppError('Your account has been deactivated. Contact support.', 403));
+  if (user.status === 'pending') {
+    return next(new AppError('Your account is pending approval. Please contact support.', 403));
+  }
+
+  if (user.status === 'suspended') {
+    return next(new AppError('Your account has been suspended. Contact support.', 403));
   }
 
   req.user = user;

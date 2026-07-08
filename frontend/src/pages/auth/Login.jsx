@@ -13,7 +13,7 @@ const Login = () => {
   const location = useLocation();
   const { login, isAuthenticated, user } = useAuth();
 
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [form, setForm] = useState({ phone: '', password: '' });
   const [errors, setErrors] = useState({});
   const [apiError, setApiError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -24,9 +24,17 @@ const Login = () => {
 
   const validate = () => {
     const newErrors = {};
-    if (!form.email.trim()) newErrors.email = 'Email is required';
-    else if (!/^\S+@\S+\.\S+$/.test(form.email)) newErrors.email = 'Enter a valid email';
-    if (!form.password) newErrors.password = 'Password is required';
+  
+    if (!form.phone.trim()) {
+      newErrors.phone = 'Phone number is required';
+    } else if (!/^\d{10}$/.test(form.phone)) {
+      newErrors.phone = 'Enter a valid 10-digit phone number';
+    }
+  
+    if (!form.password) {
+      newErrors.password = 'Password is required';
+    }
+  
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -62,14 +70,14 @@ const Login = () => {
         {apiError && <Alert type="error" message={apiError} onClose={() => setApiError('')} />}
 
         <Input
-          label="Email address"
-          name="email"
-          type="email"
-          placeholder="you@example.com"
-          value={form.email}
+          label="Phone Number"
+          name="phone"
+          type="text"
+          placeholder="Enter your phone number"
+          value={form.phone}
           onChange={handleChange}
-          error={errors.email}
-          autoComplete="email"
+          error={errors.phone}
+          autoComplete="tel"
         />
 
         <Input
