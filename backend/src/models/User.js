@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 
 const ROLES = ['donor', 'ngo', 'volunteer', 'admin'];
 const STATUSES = ['active', 'pending', 'suspended'];
+const AVAILABILITY = ['available', 'not_available'];
 
 const userSchema = new mongoose.Schema(
   {
@@ -43,6 +44,22 @@ const userSchema = new mongoose.Schema(
         'Organization name is required for this role',
       ],
     },
+    ngo: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: function () {
+        return this.role === 'volunteer';
+      },
+    },
+    mustChangePassword: {
+      type: Boolean,
+      default: false,
+    },
+    availability: {
+      type: String,
+      enum: AVAILABILITY,
+      default: 'not_available',
+    },
     status: {
       type: String,
       enum: {
@@ -77,3 +94,4 @@ userSchema.methods.comparePassword = async function comparePassword(candidatePas
 module.exports = mongoose.model('User', userSchema);
 module.exports.ROLES = ROLES;
 module.exports.STATUSES = STATUSES;
+module.exports.AVAILABILITY = AVAILABILITY;

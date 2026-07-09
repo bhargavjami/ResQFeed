@@ -1,9 +1,11 @@
 const express = require('express');
 const authRoutes = require('./authRoutes');
+const volunteerRoutes = require('./volunteerRoutes');
 
 const router = express.Router();
 
 router.use('/auth', authRoutes);
+router.use('/volunteers', volunteerRoutes);
 
 router.get('/health', (_req, res) => {
   res.status(200).json({

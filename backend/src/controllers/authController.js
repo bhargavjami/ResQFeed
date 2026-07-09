@@ -59,6 +59,17 @@ const login = catchAsync(async (req, res, next) => {
     return next(new AppError('Invalid phone or password.', 401));
   }
 
+  // Volunteer First Login
+  if (user.role === 'volunteer' && !user.password) {
+    return res.status(200).json({
+      success: true,
+      message: 'Temporary password verified. Please create a new password.',
+      data: {
+        mustChangePassword: true,
+      },
+    });
+  }
+
   if (user.status === 'pending') {
     return next(new AppError('Your account is pending approval. Please contact support.', 403));
   }
@@ -88,4 +99,48 @@ const getMe = catchAsync(async (req, res) => {
   });
 });
 
-module.exports = { register, login, getMe };
+const changeTemporaryPassword = catchAsync(async (req, res, next) => {
+  const { phone, temporaryPassword, newPassword } = req.body;
+
+  const user = await User.findOne({ phone }).select('+password');
+
+  if (!user) {
+    return next(new AppError('Volunteer not found.', 404));
+  }
+
+  if (user.role !== 'volunteer') {
+    return next(new AppError('This account is not a volunteer account.', 400));
+  }
+
+  const isPasswordCorrect = await user.comparePassword(temporaryPassword);
+  
+  if (!isPasswordCorrect) {
+    return next(new AppError('Temporary password is incorrect.', 401));
+  }
+  
+  if (!user.mustChangePassword) {
+    return next(
+      new AppError(
+        'Password has already been changed. Please log in normally.',
+        400
+      )
+    );
+  }
+
+  user.password = newPassword;
+
+  user.mustChangePassword = false;
+
+  user.status = 'active';
+
+  user.availability = 'available';
+
+  await user.save();
+
+  user.password = undefined;
+
+  sendAuthResponse(user, res, 200);
+
+});
+
+module.exports = { register, login, getMe, changeTemporaryPassword, };
