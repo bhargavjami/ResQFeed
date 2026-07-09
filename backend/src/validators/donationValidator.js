@@ -1,0 +1,132 @@
+const { body } = require('express-validator');
+
+exports.createDonation = [
+  body('foods')
+    .isArray({ min: 1 })
+    .withMessage('At least one food item is required'),
+
+  body('foods.*.name')
+    .trim()
+    .notEmpty()
+    .withMessage('Food name is required'),
+
+  body('foods.*.quantity')
+    .isFloat({ gt: 0 })
+    .withMessage('Quantity must be greater than 0'),
+
+  body('foods.*.unit')
+    .trim()
+    .notEmpty()
+    .withMessage('Unit is required'),
+
+  body('pickupAddress')
+    .trim()
+    .notEmpty()
+    .withMessage('Pickup address is required'),
+
+  body('location.latitude')
+    .isFloat()
+    .withMessage('Valid latitude is required'),
+
+  body('location.longitude')
+    .isFloat()
+    .withMessage('Valid longitude is required'),
+
+  body('availableFrom')
+    .isISO8601()
+    .withMessage('Valid availableFrom date is required'),
+
+  body('availableUntil')
+    .isISO8601()
+    .withMessage('Valid availableUntil date is required'),
+
+  body('pickupContact.name')
+    .optional()
+    .trim(),
+
+  body('pickupContact.phone')
+    .optional()
+    .matches(/^\d{10}$/)
+    .withMessage('Pickup contact phone must be exactly 10 digits'),
+
+  body('images')
+    .optional()
+    .isArray()
+    .withMessage('Images must be an array'),
+
+  body('notes')
+    .optional()
+    .trim(),
+
+  body('aiGenerated')
+    .optional()
+    .isBoolean()
+    .withMessage('aiGenerated must be true or false'),
+];
+
+exports.assignVolunteer = [
+  body('volunteerId')
+    .notEmpty()
+    .withMessage('Volunteer ID is required')
+    .isMongoId()
+    .withMessage('Invalid Volunteer ID'),
+];
+
+exports.updateDonation = [
+  body('foods')
+    .isArray({ min: 1 })
+    .withMessage('At least one food item is required'),
+
+  body('foods.*.name')
+    .trim()
+    .notEmpty()
+    .withMessage('Food name is required'),
+
+  body('foods.*.quantity')
+    .isFloat({ gt: 0 })
+    .withMessage('Quantity must be greater than 0'),
+
+  body('foods.*.unit')
+    .trim()
+    .notEmpty()
+    .withMessage('Unit is required'),
+
+  body('pickupAddress')
+    .trim()
+    .notEmpty()
+    .withMessage('Pickup address is required'),
+
+  body('location.latitude')
+    .isFloat()
+    .withMessage('Valid latitude is required'),
+
+  body('location.longitude')
+    .isFloat()
+    .withMessage('Valid longitude is required'),
+
+  body('availableFrom')
+    .isISO8601()
+    .withMessage('Valid availableFrom date is required'),
+
+  body('availableUntil')
+    .isISO8601()
+    .withMessage('Valid availableUntil date is required'),
+
+  body('pickupContact.name')
+    .optional()
+    .trim(),
+
+  body('pickupContact.phone')
+    .optional()
+    .matches(/^\d{10}$/)
+    .withMessage('Pickup contact phone must be exactly 10 digits'),
+
+  body('images')
+    .optional()
+    .isArray()
+    .withMessage('Images must be an array'),
+
+  body('notes')
+    .optional()
+    .trim(),
+];

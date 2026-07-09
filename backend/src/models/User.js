@@ -3,7 +3,11 @@ const bcrypt = require('bcryptjs');
 
 const ROLES = ['donor', 'ngo', 'volunteer', 'admin'];
 const STATUSES = ['active', 'pending', 'suspended'];
-const AVAILABILITY = ['available', 'not_available'];
+const AVAILABILITY = [
+  'available',
+  'not_available',
+  'on_delivery',
+];
 
 const userSchema = new mongoose.Schema(
   {
