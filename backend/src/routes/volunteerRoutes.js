@@ -29,12 +29,11 @@ router.get(
   volunteerController.getVolunteers
 );
 
-// Get One Volunteer
 router.get(
-  '/:id',
+  '/me',
   protect,
-  authorize('ngo'),
-  volunteerController.getVolunteerById
+  authorize('volunteer'),
+  volunteerController.getMyProfile
 );
 
 router.patch(
@@ -44,6 +43,14 @@ router.patch(
   volunteerValidator.updateAvailability,
   validate,
   volunteerController.updateAvailability
+);
+
+// Get One Volunteer
+router.get(
+  '/:id',
+  protect,
+  authorize('ngo'),
+  volunteerController.getVolunteerById
 );
 
 router.patch(

@@ -75,6 +75,17 @@ exports.getVolunteerById = catchAsync(async (req, res, next) => {
   });
 });
 
+exports.getMyProfile = catchAsync(async (req, res) => {
+  const volunteer = await User.findById(req.user.id).select('-password');
+
+  res.status(200).json({
+    success: true,
+    data: {
+      volunteer,
+    },
+  });
+});
+
 exports.updateAvailability = catchAsync(async (req, res, next) => {
   const { availability } = req.body;
 
