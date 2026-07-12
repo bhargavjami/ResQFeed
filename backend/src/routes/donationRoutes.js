@@ -98,4 +98,13 @@ router.patch(
   donationController.cancelDonation
 );
 
+router.patch(
+  '/:id/confirm',
+  protect,
+  authorize('donor'),
+  donationValidator.confirmDonation,
+  validate,
+  donationController.confirmDonation
+);
+
 module.exports = router;

@@ -5,8 +5,9 @@ const ROLES = ['donor', 'ngo', 'volunteer', 'admin'];
 const STATUSES = ['active', 'pending', 'suspended'];
 const AVAILABILITY = [
   'available',
-  'not_available',
+  'pending_confirmation',
   'on_delivery',
+  'not_available',
 ];
 
 const userSchema = new mongoose.Schema(

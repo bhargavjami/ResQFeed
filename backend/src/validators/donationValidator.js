@@ -72,6 +72,14 @@ exports.assignVolunteer = [
     .withMessage('Invalid Volunteer ID'),
 ];
 
+exports.confirmDonation = [
+  body('confirmed')
+    .exists()
+    .withMessage('Confirmation decision is required')
+    .isBoolean()
+    .withMessage('confirmed must be true or false'),
+];
+
 exports.updateDonation = [
   body('foods')
     .isArray({ min: 1 })

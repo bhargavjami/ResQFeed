@@ -1,13 +1,14 @@
 const mongoose = require('mongoose');
 
 const DONATION_STATUSES = [
-  'created',
-  'accepted',
-  'volunteer_assigned',
-  'picked_up',
-  'delivered',
-  'cancelled',
-  'expired',
+    'created',
+    'accepted',
+    'awaiting_confirmation',
+    'volunteer_assigned',
+    'picked_up',
+    'delivered',
+    'cancelled',
+    'expired',
 ];
 
 const donationSchema = new mongoose.Schema(
@@ -100,6 +101,12 @@ const donationSchema = new mongoose.Schema(
     },
       
     assignedVolunteer: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        default: null,
+    },
+
+    pendingVolunteer: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
         default: null,

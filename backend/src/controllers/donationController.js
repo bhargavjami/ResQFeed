@@ -65,7 +65,9 @@ exports.getDonationById = catchAsync(async (req, res, next) => {
   const donation = await Donation.findOne({
     _id: req.params.id,
     donor: req.user._id,
-  });
+  })
+    .populate('assignedNGO', 'name organizationName phone')
+    .populate('assignedVolunteer', 'name phone');
 
   if (!donation) {
     return next(new AppError('Donation not found.', 404));
@@ -274,18 +276,17 @@ exports.assignVolunteer = catchAsync(async (req, res, next) => {
     );
   }
 
-  donation.assignedVolunteer = volunteer._id;
-  donation.volunteerAssignedAt = new Date();
-  donation.status = 'volunteer_assigned';
-
-  volunteer.availability = 'on_delivery';
+  donation.pendingVolunteer = volunteer._id;
+  donation.status = 'awaiting_confirmation';
+  
+  volunteer.availability = 'pending_confirmation';
 
   await donation.save();
   await volunteer.save();
 
   res.status(200).json({
     success: true,
-    message: 'Volunteer assigned successfully.',
+    message: 'Waiting for donor confirmation.',
     data: {
       donation,
     },
@@ -380,4 +381,74 @@ exports.markDonationDelivered = catchAsync(async (req, res, next) => {
       donation,
     },
   });
+});
+
+exports.confirmDonation = catchAsync(async (req, res, next) => {
+  const { confirmed } = req.body;
+
+  const donation = await Donation.findOne({
+    _id: req.params.id,
+    donor: req.user._id,
+  });
+
+  if (!donation) {
+    return next(new AppError('Donation not found.', 404));
+  }
+
+  if (donation.status !== 'awaiting_confirmation') {
+    return next(
+      new AppError('Donation is not awaiting confirmation.', 400)
+    );
+  }
+  
+  if (confirmed === true) {
+    const volunteer = await User.findById(donation.pendingVolunteer);
+  
+    if (!volunteer) {
+      return next(new AppError('Pending volunteer not found.', 404));
+    }
+  
+    donation.assignedVolunteer = donation.pendingVolunteer;
+    donation.pendingVolunteer = null;
+    donation.status = 'volunteer_assigned';
+    donation.volunteerAssignedAt = new Date();
+  
+    volunteer.availability = 'on_delivery';
+  
+    await donation.save();
+    await volunteer.save();
+  
+    return res.status(200).json({
+      success: true,
+      message: 'Donation confirmed and volunteer assigned successfully.',
+      data: {
+        donation,
+      },
+    });
+  }
+
+  if (confirmed === false) {
+    const volunteer = await User.findById(donation.pendingVolunteer);
+  
+    if (!volunteer) {
+      return next(new AppError('Pending volunteer not found.', 404));
+    }
+  
+    donation.status = 'cancelled';
+    donation.pendingVolunteer = null;
+  
+    volunteer.availability = 'available';
+  
+    await donation.save();
+    await volunteer.save();
+  
+    return res.status(200).json({
+      success: true,
+      message: 'Donation cancelled successfully.',
+      data: {
+        donation,
+      },
+    });
+  }
+
 });
