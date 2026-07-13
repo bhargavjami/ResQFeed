@@ -5,6 +5,7 @@ const volunteerRoutes = require('./volunteerRoutes');
 const donationRoutes = require('./donationRoutes');
 const adminRoutes = require('./adminRoutes');
 const dashboardRoutes = require('./dashboardRoutes');
+const aiRoutes = require('./aiRoutes');
 
 const router = express.Router();
 
@@ -13,6 +14,7 @@ router.use('/volunteers', volunteerRoutes);
 router.use('/donations', donationRoutes);
 router.use('/admin', adminRoutes);
 router.use('/dashboard', dashboardRoutes);
+router.use('/ai', aiRoutes);
 
 router.get('/health', (_req, res) => {
   res.status(200).json({

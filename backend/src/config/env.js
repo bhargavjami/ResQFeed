@@ -1,6 +1,10 @@
 require('dotenv').config();
 
-const requiredEnvVars = ['MONGODB_URI', 'JWT_SECRET'];
+const requiredEnvVars = [
+  'MONGODB_URI',
+  'JWT_SECRET',
+  'AI_PROVIDER',
+];
 
 requiredEnvVars.forEach((key) => {
   if (!process.env[key]) {
@@ -15,4 +19,8 @@ module.exports = {
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+
+  aiProvider: process.env.AI_PROVIDER || 'groq',
+  groqApiKey: process.env.GROQ_API_KEY,
+  groqModel: process.env.GROQ_MODEL || 'openai/gpt-oss-20b',
 };
