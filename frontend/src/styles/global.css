@@ -134,3 +134,150 @@ img {
 .fade-in {
   animation: fadeIn 0.4s ease-out forwards;
 }
+
+/* Reusable Dashboard UI Component Styles */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.badge--created { background: #e5e7eb; color: #374151; border: 1px solid #d1d5db; }
+.badge--accepted { background: #ccfbf1; color: #0f766e; border: 1px solid #99f6e4; }
+.badge--pending { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+.badge--assigned { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+.badge--pickedup { background: #f3e8ff; color: #6b21a8; border: 1px solid #e9d5ff; }
+.badge--success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+.badge--error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+.badge--expired { background: #f3f4f6; color: #4b5563; border: 1px solid #e5e7eb; }
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-solid);
+  margin-top: 1rem;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.table th {
+  padding: 0.875rem 1.25rem;
+  background: rgba(5, 150, 105, 0.05);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-secondary);
+  border-bottom: 1px solid var(--color-border);
+}
+.table td {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.875rem;
+  color: var(--color-text);
+  vertical-align: middle;
+}
+.table tr:last-child td {
+  border-bottom: none;
+}
+.table tr {
+  transition: background-color var(--transition);
+}
+.table tr:hover td {
+  background: rgba(16, 185, 129, 0.03);
+}
+
+.alert-box {
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-md);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  transition: all var(--transition);
+}
+.alert-box--info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; }
+.alert-box--warning { background: #fffbef; border: 1px solid #fde68a; color: #78350f; }
+.alert-box--success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; }
+.alert-box--error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+
+.alert-box__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.text-success { color: var(--color-success) !important; }
+.text-error { color: var(--color-error) !important; }
+.text-warning { color: var(--color-warning) !important; }
+.text-muted { color: var(--color-text-muted) !important; }
+
+/* Grid forms styling */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+}
+.form-full-width {
+  grid-column: 1 / -1;
+}
+
+/* Custom switch / availability toggles */
+.status-pill-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.status-pill-toggle--active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  border-color: var(--color-primary-light);
+}
+
+/* Card details container */
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+.detail-item {
+  display: flex;
+  flex-direction: column;
+}
+.detail-item__label {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.detail-item__value {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text);
+  margin-top: 0.125rem;
+}
+
