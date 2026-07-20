@@ -6,7 +6,8 @@ const DONATION_STATUSES = [
     'awaiting_confirmation',
     'volunteer_assigned',
     'picked_up',
-    'delivered',
+    'delivery_completed',
+    'delivery_successful',
     'cancelled',
     'expired',
 ];
@@ -126,7 +127,30 @@ const donationSchema = new mongoose.Schema(
         type: Date,
         default: null,
     },
-      
+
+    deliveryDestination: {
+        type: String,
+        enum: ['ngo_office', 'beneficiary_address'],
+        default: null,
+    },
+
+    beneficiaryAddress: {
+        type: String,
+        trim: true,
+        default: null,
+    },
+
+    verifiedAt: {
+        type: Date,
+        default: null,
+    },
+
+    verifiedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        default: null,
+    },
+
     aiGenerated: {
         type: Boolean,
         default: false,

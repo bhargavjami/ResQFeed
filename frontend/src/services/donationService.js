@@ -21,6 +21,11 @@ export const donationService = {
     return data;
   },
 
+  getVerificationDonations: async () => {
+    const { data } = await api.get('/donations/verification');
+    return data;
+  },
+
   getMyAssignedDonation: async () => {
     const { data } = await api.get('/donations/my-assignment');
     return data;
@@ -36,8 +41,12 @@ export const donationService = {
     return data;
   },
 
-  assignVolunteer: async (id, volunteerId) => {
-    const { data } = await api.patch(`/donations/${id}/assign-volunteer`, { volunteerId });
+  assignVolunteer: async (id, volunteerId, deliveryDestination, beneficiaryAddress) => {
+    const { data } = await api.patch(`/donations/${id}/assign-volunteer`, {
+      volunteerId,
+      deliveryDestination,
+      beneficiaryAddress,
+    });
     return data;
   },
 
@@ -58,6 +67,19 @@ export const donationService = {
 
   markDonationDelivered: async (id) => {
     const { data } = await api.patch(`/donations/${id}/deliver`);
+    return data;
+  },
+
+  verifyDelivery: async (id) => {
+    const { data } = await api.patch(`/donations/${id}/verify-delivery`);
+    return data;
+  },
+
+  setDeliveryDestination: async (id, deliveryDestination, beneficiaryAddress) => {
+    const { data } = await api.patch(`/donations/${id}/set-destination`, {
+      deliveryDestination,
+      beneficiaryAddress,
+    });
     return data;
   },
 };

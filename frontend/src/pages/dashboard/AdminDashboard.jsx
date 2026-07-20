@@ -11,8 +11,8 @@ import Button from '../../components/ui/Button';
 import { adminService } from '../../services/adminService';
 import { dashboardService } from '../../services/dashboardService';
 
-const StatCard = ({ label, value, hint, icon }) => (
-  <div className="dashboard-stat">
+const StatCard = ({ label, value, hint, icon, tooltip }) => (
+  <div className="dashboard-stat" title={tooltip || hint}>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
       <div>
         <span className="dashboard-stat__label">{label}</span>
@@ -27,11 +27,12 @@ const StatCard = ({ label, value, hint, icon }) => (
 const getStatusBadge = (status) => {
   const labels = {
     created: 'Created',
-    accepted: 'Accepted by NGO',
-    awaiting_confirmation: 'Awaiting Confirm',
-    volunteer_assigned: 'Driver Assigned',
-    picked_up: 'In Transit',
-    delivered: 'Delivered',
+    accepted: 'Accepted',
+    awaiting_confirmation: 'Awaiting Confirmation',
+    volunteer_assigned: 'Volunteer Assigned',
+    picked_up: 'Picked Up',
+    delivery_completed: 'Delivery Completed',
+    delivery_successful: 'Delivery Successful',
     cancelled: 'Cancelled',
     expired: 'Expired',
   };
@@ -115,7 +116,7 @@ const AdminDashboard = () => {
           />
           <StatCard
             label="Successfully Delivered"
-            value={stats.deliveredDonations || '0'}
+            value={stats.deliverySuccessfulDonations || '0'}
             hint="Delivered to families"
             icon="✅"
           />
@@ -125,7 +126,8 @@ const AdminDashboard = () => {
               (stats.acceptedDonations || 0) +
               (stats.awaitingConfirmationDonations || 0) +
               (stats.volunteerAssignedDonations || 0) +
-              (stats.pickedUpDonations || 0)
+              (stats.pickedUpDonations || 0) +
+              (stats.deliveryCompletedDonations || 0)
             }
             hint="Currently in transit"
             icon="🚚"
@@ -307,8 +309,8 @@ const AdminDashboard = () => {
         </div>
       )}
 
-      {/* 3. Reports & Analytics */}
-      {(currentPath === '/dashboard/admin/reports' || currentPath === '/dashboard/admin/analytics') && !loading && (
+      {/* 3. Reports */}
+      {currentPath === '/dashboard/admin/reports' && !loading && (
         <div style={{ display: 'grid', gap: '2rem', gridTemplateColumns: '1fr' }} className="fade-in">
           {/* Status metrics card */}
           <Card className="dashboard-panel">
@@ -337,24 +339,29 @@ const AdminDashboard = () => {
                       <td><strong>{stats?.acceptedDonations || 0}</strong></td>
                     </tr>
                     <tr>
-                      <td><span className="badge badge--pending">Awaiting Confirm</span></td>
+                      <td><span className="badge badge--pending">Awaiting Confirmation</span></td>
                       <td>Awaiting donor pickup confirmation</td>
                       <td><strong>{stats?.awaitingConfirmationDonations || 0}</strong></td>
                     </tr>
                     <tr>
-                      <td><span className="badge badge--assigned">Driver Assigned</span></td>
-                      <td>Driver assigned and donor confirmed</td>
+                      <td><span className="badge badge--assigned">Volunteer Assigned</span></td>
+                      <td>Volunteer assigned and donor confirmed</td>
                       <td><strong>{stats?.volunteerAssignedDonations || 0}</strong></td>
                     </tr>
                     <tr>
-                      <td><span className="badge badge--pickedup">In Transit</span></td>
-                      <td>Driver picked up food from donor</td>
+                      <td><span className="badge badge--pickedup">Picked Up</span></td>
+                      <td>Volunteer picked up food from donor</td>
                       <td><strong>{stats?.pickedUpDonations || 0}</strong></td>
                     </tr>
                     <tr>
-                      <td><span className="badge badge--success">Delivered</span></td>
-                      <td>Successfully delivered to final location</td>
-                      <td><strong>{stats?.deliveredDonations || 0}</strong></td>
+                      <td><span className="badge badge--deliverycompleted">Delivery Completed</span></td>
+                      <td>Volunteer marked delivery as completed, awaiting NGO verification</td>
+                      <td><strong>{stats?.deliveryCompletedDonations || 0}</strong></td>
+                    </tr>
+                    <tr>
+                      <td><span className="badge badge--success">Delivery Successful</span></td>
+                      <td>Successfully delivered and verified by NGO</td>
+                      <td><strong>{stats?.deliverySuccessfulDonations || 0}</strong></td>
                     </tr>
                     <tr>
                       <td><span className="badge badge--error">Cancelled</span></td>
@@ -371,6 +378,22 @@ const AdminDashboard = () => {
               </div>
             </div>
           </Card>
+        </div>
+      )}
+
+      {/* 4. Analytics */}
+      {currentPath === '/dashboard/admin/analytics' && !loading && (
+        <div className="dashboard-panel fade-in">
+          <div className="dashboard-panel__header">
+            <h2 className="dashboard-panel__title">📊 Analytics Dashboard</h2>
+          </div>
+          <div style={{ padding: '2rem' }}>
+            <EmptyState
+              icon="📊"
+              title="Analytics Dashboard - Coming Soon"
+              description="Advanced analytics and insights will be available in the next update. Stay tuned for detailed reports, trends, and performance metrics."
+            />
+          </div>
         </div>
       )}
     </DashboardLayout>

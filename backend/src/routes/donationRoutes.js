@@ -39,6 +39,13 @@ router.get(
 );
 
 router.get(
+  '/verification',
+  protect,
+  authorize('ngo'),
+  donationController.getVerificationDonations
+);
+
+router.get(
   '/my-assignment',
   protect,
   authorize('volunteer'),
@@ -105,6 +112,22 @@ router.patch(
   donationValidator.confirmDonation,
   validate,
   donationController.confirmDonation
+);
+
+router.patch(
+  '/:id/verify-delivery',
+  protect,
+  authorize('ngo'),
+  donationController.verifyDelivery
+);
+
+router.patch(
+  '/:id/set-destination',
+  protect,
+  authorize('ngo'),
+  donationValidator.setDeliveryDestination,
+  validate,
+  donationController.setDeliveryDestination
 );
 
 module.exports = router;

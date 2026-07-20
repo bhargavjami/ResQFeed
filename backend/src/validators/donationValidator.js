@@ -70,6 +70,16 @@ exports.assignVolunteer = [
     .withMessage('Volunteer ID is required')
     .isMongoId()
     .withMessage('Invalid Volunteer ID'),
+  body('deliveryDestination')
+    .exists()
+    .withMessage('Delivery destination is required')
+    .isIn(['ngo_office', 'beneficiary_address'])
+    .withMessage('Delivery destination must be ngo_office or beneficiary_address'),
+  body('beneficiaryAddress')
+    .if(body('deliveryDestination').equals('beneficiary_address'))
+    .notEmpty()
+    .withMessage('Beneficiary address is required when destination is beneficiary address')
+    .trim(),
 ];
 
 exports.confirmDonation = [
@@ -78,6 +88,19 @@ exports.confirmDonation = [
     .withMessage('Confirmation decision is required')
     .isBoolean()
     .withMessage('confirmed must be true or false'),
+];
+
+exports.setDeliveryDestination = [
+  body('deliveryDestination')
+    .exists()
+    .withMessage('Delivery destination is required')
+    .isIn(['ngo_office', 'beneficiary_address'])
+    .withMessage('Delivery destination must be ngo_office or beneficiary_address'),
+  body('beneficiaryAddress')
+    .if(body('deliveryDestination').equals('beneficiary_address'))
+    .notEmpty()
+    .withMessage('Beneficiary address is required when destination is beneficiary address')
+    .trim(),
 ];
 
 exports.updateDonation = [

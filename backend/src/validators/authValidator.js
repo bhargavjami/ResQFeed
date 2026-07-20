@@ -47,4 +47,19 @@ const loginValidation = [
   body('password').notEmpty().withMessage('Password is required'),
 ];
 
-module.exports = { registerValidation, loginValidation };
+const changeTemporaryPasswordValidation = [
+  body('oldPassword')
+    .trim()
+    .notEmpty()
+    .withMessage('Old password is required'),
+  body('newPassword')
+    .trim()
+    .notEmpty()
+    .withMessage('New password is required')
+    .isLength({ min: 8 })
+    .withMessage('Password must be at least 8 characters')
+    .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/)
+    .withMessage('Password must contain at least one uppercase letter, one lowercase letter, and one number'),
+];
+
+module.exports = { registerValidation, loginValidation, changeTemporaryPasswordValidation };

@@ -12,8 +12,8 @@ import { donationService } from '../../services/donationService';
 import { volunteerService } from '../../services/volunteerService';
 import { dashboardService } from '../../services/dashboardService';
 
-const StatCard = ({ label, value, hint, icon }) => (
-  <div className="dashboard-stat">
+const StatCard = ({ label, value, hint, icon, tooltip }) => (
+  <div className="dashboard-stat" title={tooltip || hint}>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
       <div>
         <span className="dashboard-stat__label">{label}</span>
@@ -28,11 +28,12 @@ const StatCard = ({ label, value, hint, icon }) => (
 const getStatusBadge = (status) => {
   const labels = {
     created: 'Created',
-    accepted: 'Accepted by NGO',
-    awaiting_confirmation: 'Awaiting Confirm',
-    volunteer_assigned: 'Assigned to You',
-    picked_up: 'In Transit',
-    delivered: 'Delivered',
+    accepted: 'Accepted',
+    awaiting_confirmation: 'Awaiting Confirmation',
+    volunteer_assigned: 'Volunteer Assigned',
+    picked_up: 'Picked Up',
+    delivery_completed: 'Delivery Completed',
+    delivery_successful: 'Delivery Successful',
     cancelled: 'Cancelled',
     expired: 'Expired',
   };
@@ -179,7 +180,7 @@ const VolunteerDashboard = () => {
         />
         <StatCard
           label="Completed"
-          value={stats?.deliveredDonations || '0'}
+          value={stats?.deliverySuccessfulDonations || '0'}
           hint="Total completed deliveries"
           icon="🌱"
         />
@@ -282,7 +283,7 @@ const VolunteerDashboard = () => {
       {currentPath === '/dashboard/volunteer/tasks' && !loading && (
         <div className="dashboard-panel fade-in">
           <div className="dashboard-panel__header">
-            <h2 className="dashboard-panel__title">📋 Task History</h2>
+            <h2 className="dashboard-panel__title">📋 My Assigned Tasks</h2>
           </div>
           {recentTasks.length === 0 ? (
             <EmptyState
@@ -365,6 +366,12 @@ const VolunteerDashboard = () => {
                     <span className="detail-item__label">📍 Pickup Address</span>
                     <span className="detail-item__value" style={{ fontWeight: '600' }}>
                       {activeTask.pickupAddress}
+                    </span>
+                  </div>
+                  <div className="detail-item">
+                    <span className="detail-item__label">🎯 Delivery Destination</span>
+                    <span className="detail-item__value" style={{ fontWeight: '600' }}>
+                      {activeTask.deliveryDestination === 'ngo_office' ? 'NGO Office' : activeTask.beneficiaryAddress || 'N/A'}
                     </span>
                   </div>
                   <div className="detail-item">

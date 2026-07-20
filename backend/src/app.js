@@ -17,17 +17,22 @@ app.use(
   })
 );
 
+// Disable rate limiting in development for testing
+const isDevelopment = process.env.NODE_ENV === 'development';
+
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
+  max: isDevelopment ? 1000 : 100,
   message: { success: false, message: 'Too many requests. Please try again later.' },
+  skip: () => isDevelopment,
 });
 app.use('/api', limiter);
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 20,
+  max: isDevelopment ? 100 : 20,
   message: { success: false, message: 'Too many authentication attempts. Please try again later.' },
+  skip: () => isDevelopment,
 });
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/register', authLimiter);

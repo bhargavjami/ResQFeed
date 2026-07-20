@@ -13,8 +13,8 @@ import { parseDonation } from '../../services/aiService';
 import { donationService } from '../../services/donationService';
 import { dashboardService } from '../../services/dashboardService';
 
-const StatCard = ({ label, value, hint, icon }) => (
-  <div className="dashboard-stat">
+const StatCard = ({ label, value, hint, icon, tooltip }) => (
+  <div className="dashboard-stat" title={tooltip || hint}>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
       <div>
         <span className="dashboard-stat__label">{label}</span>
@@ -29,11 +29,12 @@ const StatCard = ({ label, value, hint, icon }) => (
 const getStatusBadge = (status) => {
   const labels = {
     created: 'Created',
-    accepted: 'Accepted by NGO',
-    awaiting_confirmation: 'Awaiting Confirm',
-    volunteer_assigned: 'Driver Assigned',
-    picked_up: 'In Transit',
-    delivered: 'Delivered',
+    accepted: 'Accepted',
+    awaiting_confirmation: 'Awaiting Confirmation',
+    volunteer_assigned: 'Volunteer Assigned',
+    picked_up: 'Picked Up',
+    delivery_completed: 'Delivery Completed',
+    delivery_successful: 'Delivery Successful',
     cancelled: 'Cancelled',
     expired: 'Expired',
   };
@@ -287,17 +288,17 @@ const DonorDashboard = () => {
   const calculateFoodSaved = () => {
     if (!donations || donations.length === 0) return '0';
     const total = donations
-      .filter((d) => d.status === 'delivered')
+      .filter((d) => d.status === 'delivery_successful')
       .reduce((sum, d) => sum + (d.foods?.[0]?.quantity || 0), 0);
     return `${total} kg`;
   };
 
   // Filter donations based on path
   const activeDonations = donations.filter(
-    (d) => !['delivered', 'cancelled', 'expired'].includes(d.status)
+    (d) => !['delivery_successful', 'cancelled', 'expired'].includes(d.status)
   );
   const historicalDonations = donations.filter((d) =>
-    ['delivered', 'cancelled', 'expired'].includes(d.status)
+    ['delivery_successful', 'cancelled', 'expired'].includes(d.status)
   );
 
   return (
@@ -324,7 +325,7 @@ const DonorDashboard = () => {
           />
           <StatCard
             label="Completed"
-            value={stats?.deliveredDonations || '0'}
+            value={stats?.deliverySuccessfulDonations || '0'}
             hint="Delivered to NGOs"
             icon="✅"
           />
@@ -548,14 +549,14 @@ const DonorDashboard = () => {
                     {d.status === 'awaiting_confirmation' && (
                       <div className="alert-box alert-box--warning" style={{ margin: '0.75rem 0' }}>
                         <div>
-                          <strong>🙋 Volunteer Assignment Pending!</strong> An NGO has proposed a volunteer for this pickup. Please review and confirm.
+                          <strong>🙋 Please Confirm Donation Availability!</strong> An NGO is ready to assign a volunteer for pickup. Please confirm that your food is still available.
                         </div>
                         <div className="alert-box__actions">
                           <Button size="sm" onClick={() => handleConfirmAssignment(d._id, true)}>
-                            Confirm
+                            Still Available
                           </Button>
                           <Button size="sm" variant="outline" onClick={() => handleConfirmAssignment(d._id, false)}>
-                            Decline
+                            Not Available
                           </Button>
                         </div>
                       </div>

@@ -234,8 +234,26 @@ exports.getAcceptedDonations = catchAsync(async (req, res) => {
   });
 });
 
+exports.getVerificationDonations = catchAsync(async (req, res) => {
+  const donations = await Donation.find({
+    assignedNGO: req.user._id,
+    status: 'delivery_completed',
+  })
+    .populate('donor', 'name phone')
+    .populate('assignedVolunteer', 'name phone')
+    .sort({ deliveredAt: -1 });
+
+  res.status(200).json({
+    success: true,
+    results: donations.length,
+    data: {
+      donations,
+    },
+  });
+});
+
 exports.assignVolunteer = catchAsync(async (req, res, next) => {
-  const { volunteerId } = req.body;
+  const { volunteerId, deliveryDestination, beneficiaryAddress } = req.body;
 
   const donation = await Donation.findOne({
     _id: req.params.id,
@@ -276,9 +294,19 @@ exports.assignVolunteer = catchAsync(async (req, res, next) => {
     );
   }
 
+  if (!deliveryDestination || !['ngo_office', 'beneficiary_address'].includes(deliveryDestination)) {
+    return next(new AppError('Valid delivery destination is required.', 400));
+  }
+
+  if (deliveryDestination === 'beneficiary_address' && !beneficiaryAddress) {
+    return next(new AppError('Beneficiary address is required when destination is beneficiary address.', 400));
+  }
+
   donation.pendingVolunteer = volunteer._id;
   donation.status = 'awaiting_confirmation';
-  
+  donation.deliveryDestination = deliveryDestination;
+  donation.beneficiaryAddress = deliveryDestination === 'beneficiary_address' ? beneficiaryAddress : null;
+
   volunteer.availability = 'pending_confirmation';
 
   await donation.save();
@@ -296,7 +324,9 @@ exports.assignVolunteer = catchAsync(async (req, res, next) => {
 exports.getMyAssignedDonation = catchAsync(async (req, res, next) => {
   const donation = await Donation.findOne({
     assignedVolunteer: req.user._id,
-    status: 'volunteer_assigned',
+    status: {
+      $in: ['volunteer_assigned', 'picked_up'],
+    },
   })
     .populate('donor', 'name phone')
     .populate('assignedNGO', 'name organizationName phone');
@@ -365,7 +395,7 @@ exports.markDonationDelivered = catchAsync(async (req, res, next) => {
     );
   }
 
-  donation.status = 'delivered';
+  donation.status = 'delivery_completed';
   donation.deliveredAt = new Date();
 
   await donation.save();
@@ -376,7 +406,7 @@ exports.markDonationDelivered = catchAsync(async (req, res, next) => {
 
   res.status(200).json({
     success: true,
-    message: 'Donation marked as delivered successfully.',
+    message: 'Donation marked as delivery completed successfully.',
     data: {
       donation,
     },
@@ -429,19 +459,19 @@ exports.confirmDonation = catchAsync(async (req, res, next) => {
 
   if (confirmed === false) {
     const volunteer = await User.findById(donation.pendingVolunteer);
-  
+
     if (!volunteer) {
       return next(new AppError('Pending volunteer not found.', 404));
     }
-  
+
     donation.status = 'cancelled';
     donation.pendingVolunteer = null;
-  
+
     volunteer.availability = 'available';
-  
+
     await donation.save();
     await volunteer.save();
-  
+
     return res.status(200).json({
       success: true,
       message: 'Donation cancelled successfully.',
@@ -451,4 +481,73 @@ exports.confirmDonation = catchAsync(async (req, res, next) => {
     });
   }
 
+});
+
+exports.verifyDelivery = catchAsync(async (req, res, next) => {
+  const donation = await Donation.findOne({
+    _id: req.params.id,
+    assignedNGO: req.user._id,
+  });
+
+  if (!donation) {
+    return next(new AppError('Donation not found or not assigned to your NGO.', 404));
+  }
+
+  if (donation.status !== 'delivery_completed') {
+    return next(
+      new AppError(
+        'Only completed deliveries can be verified.',
+        400
+      )
+    );
+  }
+
+  donation.status = 'delivery_successful';
+  donation.verifiedAt = new Date();
+  donation.verifiedBy = req.user._id;
+
+  await donation.save();
+
+  res.status(200).json({
+    success: true,
+    message: 'Delivery verified successfully.',
+    data: {
+      donation,
+    },
+  });
+});
+
+exports.setDeliveryDestination = catchAsync(async (req, res, next) => {
+  const { deliveryDestination, beneficiaryAddress } = req.body;
+
+  const donation = await Donation.findOne({
+    _id: req.params.id,
+    assignedNGO: req.user._id,
+    status: 'accepted',
+  });
+
+  if (!donation) {
+    return next(new AppError('Donation not found or not available for destination selection.', 404));
+  }
+
+  if (!deliveryDestination || !['ngo_office', 'beneficiary_address'].includes(deliveryDestination)) {
+    return next(new AppError('Valid delivery destination is required.', 400));
+  }
+
+  if (deliveryDestination === 'beneficiary_address' && !beneficiaryAddress) {
+    return next(new AppError('Beneficiary address is required when destination is beneficiary address.', 400));
+  }
+
+  donation.deliveryDestination = deliveryDestination;
+  donation.beneficiaryAddress = deliveryDestination === 'beneficiary_address' ? beneficiaryAddress : null;
+
+  await donation.save();
+
+  res.status(200).json({
+    success: true,
+    message: 'Delivery destination set successfully.',
+    data: {
+      donation,
+    },
+  });
 });

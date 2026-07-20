@@ -4,11 +4,11 @@ const catchAsync = require('../utils/catchAsync');
 
 exports.getDonorDashboard = catchAsync(async (req, res, next) => {
     const donorId = req.user._id;
-  
+
     const [
         totalDonations,
         activeDonations,
-        deliveredDonations,
+        deliverySuccessfulDonations,
         cancelledDonations,
         expiredDonations,
         recentDonations,
@@ -16,7 +16,7 @@ exports.getDonorDashboard = catchAsync(async (req, res, next) => {
         Donation.countDocuments({
           donor: donorId,
         }),
-      
+
         Donation.countDocuments({
             donor: donorId,
             status: {
@@ -26,25 +26,26 @@ exports.getDonorDashboard = catchAsync(async (req, res, next) => {
                     'awaiting_confirmation',
                     'volunteer_assigned',
                     'picked_up',
+                    'delivery_completed',
                 ],
             },
         }),
-      
+
         Donation.countDocuments({
           donor: donorId,
-          status: 'delivered',
+          status: 'delivery_successful',
         }),
-      
+
         Donation.countDocuments({
           donor: donorId,
           status: 'cancelled',
         }),
-      
+
         Donation.countDocuments({
           donor: donorId,
           status: 'expired',
         }),
-      
+
         Donation.find({
           donor: donorId,
         })
@@ -52,14 +53,14 @@ exports.getDonorDashboard = catchAsync(async (req, res, next) => {
             .sort({ createdAt: -1 })
             .limit(5),
     ]);
-  
+
     res.status(200).json({
         success: true,
         data: {
             summary: {
                 totalDonations,
                 activeDonations,
-                deliveredDonations,
+                deliverySuccessfulDonations,
                 cancelledDonations,
                 expiredDonations,
             },
@@ -77,7 +78,8 @@ exports.getNGODashboard = catchAsync(async (req, res, next) => {
         awaitingConfirmationDonations,
         volunteerAssignedDonations,
         pickedUpDonations,
-        deliveredDonations,
+        deliveryCompletedDonations,
+        deliverySuccessfulDonations,
         totalVolunteers,
         availableVolunteers,
         pendingConfirmationVolunteers,
@@ -109,7 +111,12 @@ exports.getNGODashboard = catchAsync(async (req, res, next) => {
 
         Donation.countDocuments({
             assignedNGO: ngoId,
-            status: 'delivered',
+            status: 'delivery_completed',
+        }),
+
+        Donation.countDocuments({
+            assignedNGO: ngoId,
+            status: 'delivery_successful',
         }),
 
         User.countDocuments({
@@ -145,7 +152,8 @@ exports.getNGODashboard = catchAsync(async (req, res, next) => {
                 awaitingConfirmationDonations,
                 volunteerAssignedDonations,
                 pickedUpDonations,
-                deliveredDonations,
+                deliveryCompletedDonations,
+                deliverySuccessfulDonations,
                 totalVolunteers,
                 availableVolunteers,
                 pendingConfirmationVolunteers,
@@ -157,11 +165,11 @@ exports.getNGODashboard = catchAsync(async (req, res, next) => {
 
 exports.getVolunteerDashboard = catchAsync(async (req, res, next) => {
     const volunteerId = req.user._id;
-  
+
     const [
       assignedDonations,
       pickedUpDonations,
-      deliveredDonations,
+      deliverySuccessfulDonations,
       recentDonations,
       volunteer,
     ] = await Promise.all([
@@ -169,34 +177,34 @@ exports.getVolunteerDashboard = catchAsync(async (req, res, next) => {
         assignedVolunteer: volunteerId,
         status: 'volunteer_assigned',
       }),
-  
+
       Donation.countDocuments({
         assignedVolunteer: volunteerId,
         status: 'picked_up',
       }),
-  
+
       Donation.countDocuments({
         assignedVolunteer: volunteerId,
-        status: 'delivered',
+        status: 'delivery_successful',
       }),
-  
+
       Donation.find({
         assignedVolunteer: volunteerId,
       })
         .select('foods status pickupAddress createdAt availableUntil')
         .sort({ createdAt: -1 })
         .limit(5),
-  
+
       User.findById(volunteerId).select('availability status'),
     ]);
-  
+
     res.status(200).json({
         success: true,
         data: {
             summary: {
                 assignedDonations,
                 pickedUpDonations,
-                deliveredDonations,
+                deliverySuccessfulDonations,
                 availability: volunteer.availability,
                 status: volunteer.status,
             },
@@ -216,35 +224,38 @@ exports.getAdminDashboard = catchAsync(async (req, res, next) => {
       awaitingConfirmationDonations,
       volunteerAssignedDonations,
       pickedUpDonations,
-      deliveredDonations,
+      deliveryCompletedDonations,
+      deliverySuccessfulDonations,
       cancelledDonations,
       expiredDonations,
       recentDonations,
     ] = await Promise.all([
       User.countDocuments({ role: 'donor' }),
-  
+
       User.countDocuments({ role: 'ngo' }),
-  
+
       User.countDocuments({ role: 'volunteer' }),
-  
+
       Donation.countDocuments(),
-  
+
       Donation.countDocuments({ status: 'created' }),
-  
+
       Donation.countDocuments({ status: 'accepted' }),
-  
+
       Donation.countDocuments({ status: 'awaiting_confirmation' }),
-  
+
       Donation.countDocuments({ status: 'volunteer_assigned' }),
-  
+
       Donation.countDocuments({ status: 'picked_up' }),
-  
-      Donation.countDocuments({ status: 'delivered' }),
-  
+
+      Donation.countDocuments({ status: 'delivery_completed' }),
+
+      Donation.countDocuments({ status: 'delivery_successful' }),
+
       Donation.countDocuments({ status: 'cancelled' }),
-  
+
       Donation.countDocuments({ status: 'expired' }),
-  
+
       Donation.find()
         .select(
           'foods status pickupAddress createdAt availableUntil donor assignedNGO assignedVolunteer'
@@ -252,7 +263,7 @@ exports.getAdminDashboard = catchAsync(async (req, res, next) => {
         .sort({ createdAt: -1 })
         .limit(5),
     ]);
-  
+
     res.status(200).json({
         success: true,
         data: {
@@ -266,7 +277,8 @@ exports.getAdminDashboard = catchAsync(async (req, res, next) => {
                 awaitingConfirmationDonations,
                 volunteerAssignedDonations,
                 pickedUpDonations,
-                deliveredDonations,
+                deliveryCompletedDonations,
+                deliverySuccessfulDonations,
                 cancelledDonations,
                 expiredDonations,
             },

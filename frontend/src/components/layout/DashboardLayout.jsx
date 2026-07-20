@@ -18,8 +18,9 @@ const NAV_CONFIG = {
     title: 'NGO Dashboard',
     items: [
       { to: '/dashboard/ngo', label: 'Overview', icon: '📊', end: true },
-      { to: '/dashboard/ngo/requests', label: 'Donation Requests', icon: '📥' },
+      { to: '/dashboard/ngo/requests', label: 'Available Donations', icon: '📥' },
       { to: '/dashboard/ngo/accepted', label: 'Accepted', icon: '✅' },
+      { to: '/dashboard/ngo/verification', label: 'Delivery Verification', icon: '✅' },
     ],
   },
   volunteer: {
